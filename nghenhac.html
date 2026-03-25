@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nghe nhạc</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+ color-scheme: dark;
+ --line: rgba(132, 169, 214, 0.18);
+ --text: #f6fbff;
+ --muted: #9fb1c8;
+ --accent: #2dd4bf;
+ --accent-strong: #0ea5e9;
+ --danger: #ef4444;
+ --shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+* {
+ box-sizing: border-box;
+}
+
+body {
+ margin: 0;
+ min-height: 100vh;
+ font-family: "Space Grotesk", sans-serif;
+ background:
+  radial-gradient(circle at top left, rgba(14, 165, 233, 0.2), transparent 28%),
+  radial-gradient(circle at top right, rgba(45, 212, 191, 0.16), transparent 26%),
+  linear-gradient(180deg, #06101c 0%, #0a1525 100%);
+ color: var(--text);
+}
+
+header {
+ padding: 28px 20px 18px;
+ text-align: center;
+}
+
+header h1 {
+ margin: 0;
+ font-size: clamp(28px, 5vw, 48px);
+ letter-spacing: -0.04em;
+}
+
+header p {
+ max-width: 760px;
+ margin: 12px auto 0;
+ color: var(--muted);
+ line-height: 1.6;
+}
+
+.shell {
+ width: min(1180px, calc(100% - 32px));
+ margin: 0 auto 32px;
+ padding: 22px;
+ border: 1px solid var(--line);
+ border-radius: 28px;
+ background: rgba(6, 12, 22, 0.72);
+ box-shadow: var(--shadow);
+ backdrop-filter: blur(18px);
+}
+
+.toolbar {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+ gap: 12px;
+ align-items: center;
+}
+
+.search {
+ width: 100%;
+ padding: 14px 16px;
+ border: 1px solid rgba(132, 169, 214, 0.22);
+ border-radius: 16px;
+ background: rgba(16, 34, 59, 0.8);
+ color: var(--text);
+ font: inherit;
+}
+
+.button,
+.link-button {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ min-height: 50px;
+ padding: 0 18px;
+ border: 0;
+ border-radius: 16px;
+ background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+ color: #03131f;
+ text-decoration: none;
+ font: inherit;
+ font-weight: 700;
+ cursor: pointer;
+ transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.button:hover,
+.link-button:hover {
+ transform: translateY(-1px);
+ filter: brightness(1.05);
+}
+
+.button.secondary {
+ background: rgba(16, 34, 59, 0.85);
+ color: var(--text);
+ border: 1px solid rgba(132, 169, 214, 0.22);
+}
+
+.button.download,
+.link-button.download {
+ background: linear-gradient(135deg, #f97316, var(--danger));
+ color: #fff;
+}
+
+.summary {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 14px;
+ margin: 18px 0 0;
+ color: var(--muted);
+}
+
+.pill {
+ padding: 10px 12px;
+ border: 1px solid var(--line);
+ border-radius: 999px;
+ background: rgba(16, 34, 59, 0.58);
+}
+
+.loading {
+ min-height: 24px;
+ margin: 18px 0 0;
+ color: var(--muted);
+}
+
+.player-panel {
+ display: grid;
+ gap: 12px;
+ margin-top: 18px;
+ padding: 16px;
+ border: 1px solid var(--line);
+ border-radius: 22px;
+ background: linear-gradient(180deg, rgba(16, 34, 59, 0.9), rgba(8, 18, 31, 0.92));
+}
+
+.player-title {
+ margin: 0;
+ font-size: 18px;
+}
+
+.player-meta {
+ color: var(--muted);
+ font-size: 14px;
+}
+
+.player-panel audio {
+ width: 100%;
+}
+
+.grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+ gap: 16px;
+ margin-top: 18px;
+}
+
+.card {
+ display: flex;
+ flex-direction: column;
+ gap: 14px;
+ padding: 18px;
+ border: 1px solid var(--line);
+ border-radius: 22px;
+ background: linear-gradient(180deg, rgba(16, 34, 59, 0.92), rgba(8, 18, 31, 0.96));
+}
+
+.card.active {
+ border-color: rgba(45, 212, 191, 0.7);
+ box-shadow: 0 18px 44px rgba(14, 165, 233, 0.18);
+}
+
+.card h2 {
+ margin: 0;
+ font-size: 20px;
+ line-height: 1.25;
+}
+
+.meta {
+ display: grid;
+ gap: 8px;
+ color: var(--muted);
+ font-size: 14px;
+}
+
+.meta strong {
+ color: var(--text);
+ font-weight: 500;
+}
+
+.actions {
+ display: flex;
+ gap: 10px;
+ margin-top: auto;
+}
+
+.empty {
+ padding: 24px;
+ border: 1px dashed rgba(132, 169, 214, 0.28);
+ border-radius: 22px;
+ color: var(--muted);
+ text-align: center;
+ background: rgba(8, 18, 31, 0.75);
+}
+
+code {
+ padding: 2px 6px;
+ border-radius: 8px;
+ background: rgba(16, 34, 59, 0.85);
+}
+
+.hidden {
+ display: none;
+}
+
+@media (max-width: 900px) {
+ .toolbar {
+  grid-template-columns: 1fr 1fr;
+ }
+
+ .toolbar .search {
+  grid-column: 1 / -1;
+ }
+}
+
+@media (max-width: 640px) {
+ .shell {
+  width: min(100% - 20px, 100%);
+  padding: 16px;
+  border-radius: 24px;
+ }
+
+ .toolbar {
+  grid-template-columns: 1fr;
+ }
+
+ .actions {
+  flex-direction: column;
+ }
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Nghe nhạc</h1>
+ <p>EASSY</p>
+</header>
+
+<main class="shell">
+ <input id="folderPicker" class="hidden" type="file" multiple webkitdirectory accept=".mp3,.wav,.m4a,.flac,.ogg,.aac">
+ <input id="filePicker" class="hidden" type="file" multiple accept=".mp3,.wav,.m4a,.flac,.ogg,.aac">
+
+ <section class="toolbar">
+  <input id="searchQuery" class="search" type="search" placeholder="Tìm tên bài hát, tên file, định dạng...">
+  <button id="pickFolderButton" class="button" type="button">📁 Chọn thư mục</button>
+  <button id="pickFilesButton" class="button secondary" type="button">🎵 Chọn file</button>
+  <button id="demoButton" class="button secondary" type="button">🎧 Test Demo</button>
+  <button id="clearButton" class="button secondary" type="button">🗑 Xóa danh sách</button>
+ </section>
+
+ <section class="summary">
+  <div class="pill" id="songCount">0 bài hát</div>
+  <div class="pill" id="modeInfo">Chế độ: Local only</div>
+  <div class="pill" id="folderInfo">Chưa chọn dữ liệu</div>
+ </section>
+
+ <div class="loading" id="loading">Bấm "Chọn thư mục" hoặc "Chọn file" để nạp nhạc.</div>
+ <section class="player-panel">
+  <h2 class="player-title">Nghe trực tiếp</h2>
+  <div class="player-meta" id="nowPlaying">Chưa chọn bài nào để nghe.</div>
+  <audio id="audioPlayer" controls preload="metadata"></audio>
+ </section>
+ <section class="grid" id="results">
+  <div class="empty">📂 Chưa có bài hát. Hãy bấm một trong hai nút ở trên để bắt đầu.</div>
+ </section>
+</main>
+
+<script>
+// DOM elements
+const folderPicker = document.getElementById("folderPicker");
+const filePicker = document.getElementById("filePicker");
+const searchQuery = document.getElementById("searchQuery");
+const pickFolderButton = document.getElementById("pickFolderButton");
+const pickFilesButton = document.getElementById("pickFilesButton");
+const clearButton = document.getElementById("clearButton");
+const resultsBox = document.getElementById("results");
+const loadingBox = document.getElementById("loading");
+const songCountBox = document.getElementById("songCount");
+const modeInfoBox = document.getElementById("modeInfo");
+const folderInfoBox = document.getElementById("folderInfo");
+const audioPlayer = document.getElementById("audioPlayer");
+const nowPlayingBox = document.getElementById("nowPlaying");
+const demoButton = document.getElementById("demoButton");
+
+const supportedExtensions = new Set(["mp3", "wav", "m4a", "flac", "ogg", "aac"]);
+let songs = [];
+let currentSongId = "";
+
+// Sự kiện nút
+pickFolderButton.addEventListener("click", () => folderPicker.click());
+pickFilesButton.addEventListener("click", () => filePicker.click());
+demoButton.addEventListener("click", createDemoAudio);
+clearButton.addEventListener("click", clearLibrary);
+searchQuery.addEventListener("input", renderSongs);
+searchQuery.addEventListener("keydown", (event) => {
+ if (event.key === "Enter") renderSongs();
+});
+
+// Sự kiện chọn thư mục / file
+folderPicker.addEventListener("change", (event) => {
+ console.log("Đã chọn thư mục, số file:", event.target.files.length);
+ loadSelectedFiles(Array.from(event.target.files), "folder");
+});
+
+filePicker.addEventListener("change", (event) => {
+ console.log("Đã chọn file, số file:", event.target.files.length);
+ loadSelectedFiles(Array.from(event.target.files), "files");
+});
+
+// Cập nhật giao diện khi audio thay đổi trạng thái
+audioPlayer.addEventListener("play", renderSongs);
+audioPlayer.addEventListener("pause", renderSongs);
+audioPlayer.addEventListener("ended", renderSongs);
+
+// Kiểm tra khả năng phát của trình duyệt
+function canPlayFile(extension, mimeType) {
+    const audio = document.createElement('audio');
+    if (mimeType && mimeType.startsWith('audio/')) {
+        if (audio.canPlayType(mimeType) !== "") return true;
+    }
+    const mimeMap = {
+        'mp3': 'audio/mpeg',
+        'wav': 'audio/wav',
+        'm4a': 'audio/mp4',
+        'flac': 'audio/flac',
+        'ogg': 'audio/ogg',
+        'aac': 'audio/aac'
+    };
+    const fallbackMime = mimeMap[extension];
+    if (fallbackMime) {
+        return audio.canPlayType(fallbackMime) !== "";
+    }
+    return false;
+}
+
+// Xử lý danh sách file được chọn
+function loadSelectedFiles(files, sourceType) {
+    if (!files || files.length === 0) {
+        setLoading("Không có file nào được chọn.");
+        return;
+    }
+
+    // Lọc file hợp lệ
+    const validFiles = files.filter(file => {
+        const ext = getExtension(file.name);
+        return supportedExtensions.has(ext);
+    });
+
+    if (validFiles.length === 0) {
+        setLoading("Không tìm thấy file nhạc hợp lệ. Hỗ trợ: .mp3, .wav, .m4a, .flac, .ogg, .aac");
+        resultsBox.innerHTML = '<div class="empty">❌ Không có file nhạc hợp lệ. Chỉ hỗ trợ: .mp3, .wav, .m4a, .flac, .ogg, .aac</div>';
+        return;
+    }
+
+    // Xóa object URL cũ
+    clearObjectUrls();
+
+    // Tạo mảng songs mới
+    songs = validFiles.map(file => {
+        const objectUrl = URL.createObjectURL(file);
+        const relativePath = file.webkitRelativePath || file.name;
+        const ext = getExtension(file.name);
+        const mimeType = file.type || '';
+        const canPlay = canPlayFile(ext, mimeType);
+        return {
+            id: relativePath + "::" + file.lastModified + "::" + file.size,
+            title: stripExtension(file.name),
+            fileName: file.name,
+            extension: ext,
+            mimeType: mimeType || ('audio/' + ext),
+            sizeLabel: formatBytes(file.size),
+            updatedAt: formatDate(file.lastModified),
+            relativePath: relativePath,
+            objectUrl: objectUrl,
+            canPlay: canPlay
+        };
+    });
+
+    console.log("Đã tạo danh sách bài hát:", songs.length);
+
+    // Cập nhật thông tin nguồn
+    updateSourceInfo(files, sourceType);
+
+    // Hiển thị danh sách
+    renderSongs();
+
+    setLoading(`✅ Đã nạp ${songs.length} bài hát.`);
+}
+
+// Hiển thị danh sách bài hát dựa trên từ khóa tìm kiếm
+function renderSongs() {
+    const query = searchQuery.value.trim().toLowerCase();
+    const filtered = songs.filter(song => {
+        if (!query) return true;
+        return [
+            song.title,
+            song.fileName,
+            song.extension,
+            song.relativePath
+        ].some(val => String(val || "").toLowerCase().includes(query));
+    });
+
+    songCountBox.textContent = filtered.length + " bài hát";
+    resultsBox.innerHTML = "";
+
+    if (songs.length === 0) {
+        resultsBox.innerHTML = '<div class="empty">📂 Chưa có bài hát. Hãy bấm "Chọn thư mục" hoặc "Chọn file" để nạp nhạc.</div>';
+        return;
+    }
+
+    if (filtered.length === 0) {
+        resultsBox.innerHTML = '<div class="empty">🔍 Không có bài nào khớp với từ khóa.</div>';
+        return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    filtered.forEach(song => {
+        const card = document.createElement("article");
+        card.className = "card" + (song.id === currentSongId ? " active" : "");
+        card.style.cursor = "pointer";
+
+        const title = document.createElement("h2");
+        title.textContent = song.title;
+        title.style.cursor = "pointer";
+        title.addEventListener("click", () => playSong(song));
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.innerHTML = `
+            <div><strong>File:</strong> ${escapeHtml(song.fileName)}</div>
+            <div><strong>Định dạng:</strong> ${escapeHtml(song.extension.toUpperCase())} ${song.mimeType ? `(${song.mimeType})` : ""}</div>
+            <div><strong>Dung lượng:</strong> ${escapeHtml(song.sizeLabel)}</div>
+            <div><strong>Cập nhật:</strong> ${escapeHtml(song.updatedAt)}</div>
+            <div><strong>Nguồn:</strong> ${escapeHtml(song.relativePath)}</div>
+        `;
+        meta.style.cursor = "pointer";
+        meta.addEventListener("click", () => playSong(song));
+
+        if (!song.canPlay) {
+            const warnDiv = document.createElement("div");
+            warnDiv.className = "pill";
+            warnDiv.style.background = "#f9731644";
+            warnDiv.style.color = "#ffb347";
+            warnDiv.style.marginTop = "8px";
+            warnDiv.innerHTML = `⚠️ Trình duyệt có thể không phát được định dạng <strong>${song.extension.toUpperCase()}</strong>. Hãy thử chuyển sang MP3 hoặc dùng Chrome/Edge/Firefox.`;
+            meta.appendChild(warnDiv);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const playButton = document.createElement("button");
+        playButton.className = "button";
+        playButton.type = "button";
+        playButton.textContent = (song.id === currentSongId && !audioPlayer.paused) ? "🔊 Đang nghe" : "🎵 Nghe";
+        playButton.addEventListener("click", (e) => {
+            e.stopPropagation();
+            playSong(song);
+        });
+
+        const downloadLink = document.createElement("a");
+        downloadLink.className = "link-button download";
+        downloadLink.href = song.objectUrl;
+        downloadLink.download = song.fileName;
+        downloadLink.textContent = "⬇️ Tải ngay";
+
+        const copyButton = document.createElement("button");
+        copyButton.className = "button secondary";
+        copyButton.type = "button";
+        copyButton.textContent = "📋 Copy tên file";
+        copyButton.addEventListener("click", () => copySongReference(song));
+
+        actions.appendChild(playButton);
+        actions.appendChild(downloadLink);
+        actions.appendChild(copyButton);
+        card.appendChild(title);
+        card.appendChild(meta);
+        card.appendChild(actions);
+        fragment.appendChild(card);
+    });
+
+    resultsBox.appendChild(fragment);
+}
+
+// Phát bài hát
+function playSong(song) {
+    if (currentSongId !== song.id) {
+        audioPlayer.pause();
+        audioPlayer.src = "";
+    }
+
+    currentSongId = song.id;
+    nowPlayingBox.textContent = "🎧 Đang chọn: " + song.fileName;
+
+    if (!song.canPlay) {
+        setLoading(`⚠️ Trình duyệt báo không hỗ trợ ${song.extension.toUpperCase()}. Vẫn thử phát...`);
+    }
+
+    if (audioPlayer.src !== song.objectUrl) {
+        audioPlayer.src = song.objectUrl;
+        audioPlayer.load();
+    }
+
+    const playPromise = audioPlayer.play();
+    if (playPromise !== undefined) {
+        playPromise.catch((error) => {
+            console.error("Lỗi phát nhạc:", error);
+            let errorMsg = "Không thể phát file này.";
+            if (error.name === "NotSupportedError") {
+                errorMsg = `Định dạng ${song.extension.toUpperCase()} không được hỗ trợ bởi trình duyệt. Hãy chuyển file sang MP3 hoặc WAV.`;
+            } else if (error.name === "NotAllowedError") {
+                errorMsg = "Trình duyệt chặn tự động phát. Hãy click vào nút Nghe lại.";
+            } else if (error.name === "AbortError") {
+                errorMsg = "Quá trình phát bị gián đoạn.";
+            }
+            setLoading(`❌ ${errorMsg}`);
+            nowPlayingBox.textContent = "Lỗi: " + errorMsg;
+        });
+    }
+
+    renderSongs();
+}
+
+// Xử lý lỗi audio
+audioPlayer.addEventListener("error", (e) => {
+    const error = audioPlayer.error;
+    if (!error) return;
+    let errorMsg = "";
+    switch (error.code) {
+        case MediaError.MEDIA_ERR_ABORTED:
+            errorMsg = "Phát nhạc bị hủy.";
+            break;
+        case MediaError.MEDIA_ERR_NETWORK:
+            errorMsg = "Lỗi mạng khi tải file.";
+            break;
+        case MediaError.MEDIA_ERR_DECODE:
+            errorMsg = "Lỗi giải mã âm thanh. File có thể bị hỏng hoặc định dạng không hỗ trợ.";
+            break;
+        case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+            errorMsg = "Định dạng file không được hỗ trợ.";
+            break;
+        default:
+            errorMsg = "Lỗi không xác định.";
+    }
+    setLoading(`❌ ${errorMsg}`);
+    nowPlayingBox.textContent = "Lỗi: " + errorMsg;
+    console.error("Audio error:", error);
+});
+
+// Copy tên file
+async function copySongReference(song) {
+    const text = song.relativePath || song.fileName;
+    const copied = await copyText(text);
+    if (copied) {
+        setLoading("📋 Đã copy: " + text);
+    } else {
+        window.prompt("Copy nội dung này:", text);
+    }
+}
+
+async function copyText(text) {
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+        return legacyCopy(text);
+    } catch (error) {
+        console.error(error);
+        return legacyCopy(text);
+    }
+}
+
+function legacyCopy(text) {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.setAttribute("readonly", "");
+    textArea.style.position = "fixed";
+    textArea.style.top = "-9999px";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    let copied = false;
+    try {
+        copied = document.execCommand("copy");
+    } catch (error) {
+        console.error(error);
+    }
+    textArea.remove();
+    return copied;
+}
+
+// Cập nhật thông tin nguồn
+function updateSourceInfo(files, sourceType) {
+    if (!files || files.length === 0) {
+        modeInfoBox.textContent = "Chế độ: Local only";
+        folderInfoBox.textContent = "Chưa chọn dữ liệu";
+        return;
+    }
+    if (sourceType === "folder" && files[0].webkitRelativePath) {
+        const rootFolder = files[0].webkitRelativePath.split("/")[0] || "Thư mục đã chọn";
+        modeInfoBox.textContent = "Chế độ: Thư mục local";
+        folderInfoBox.textContent = "Thư mục: " + rootFolder;
+        return;
+    }
+    modeInfoBox.textContent = "Chế độ: File local";
+    folderInfoBox.textContent = "Đã chọn " + files.length + " file";
+}
+
+// Xóa toàn bộ
+function clearLibrary() {
+    clearObjectUrls();
+    songs = [];
+    currentSongId = "";
+    searchQuery.value = "";
+    songCountBox.textContent = "0 bài hát";
+    modeInfoBox.textContent = "Chế độ: Local only";
+    folderInfoBox.textContent = "Chưa chọn dữ liệu";
+    nowPlayingBox.textContent = "Chưa chọn bài nào để nghe.";
+    resultsBox.innerHTML = '<div class="empty">🗑 Danh sách đã được xóa. Bấm "Chọn thư mục" hoặc "Chọn file" để nạp lại.</div>';
+    setLoading("Đã xóa danh sách trong phiên hiện tại.");
+    folderPicker.value = "";
+    filePicker.value = "";
+}
+
+function clearObjectUrls() {
+    audioPlayer.pause();
+    audioPlayer.removeAttribute("src");
+    audioPlayer.load();
+    nowPlayingBox.textContent = "Chưa chọn bài nào để nghe.";
+    currentSongId = "";
+    songs.forEach(song => {
+        if (song.objectUrl) {
+            URL.revokeObjectURL(song.objectUrl);
+        }
+    });
+}
+
+// Tiện ích
+function getExtension(fileName) {
+    const pieces = fileName.split(".");
+    return pieces.length > 1 ? pieces.pop().toLowerCase() : "";
+}
+
+function stripExtension(fileName) {
+    return fileName.replace(/\.[^.]+$/, "");
+}
+
+function formatBytes(bytes) {
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    let size = bytes;
+    let unitIndex = 0;
+    while (size >= 1024 && unitIndex < units.length - 1) {
+        size /= 1024;
+        unitIndex++;
+    }
+    if (unitIndex === 0) return size + " " + units[unitIndex];
+    return size.toFixed(1) + " " + units[unitIndex];
+}
+
+function formatDate(timestamp) {
+    if (!timestamp) return "Không rõ";
+    return new Date(timestamp).toLocaleString("vi-VN");
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+}
+
+function setLoading(message) {
+    loadingBox.textContent = message;
+    console.log("[INFO]", message);
+}
+
+// Demo: tạo file WAV 3 nốt
+function createDemoAudio() {
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const sampleRate = audioContext.sampleRate;
+    const duration = 3;
+    const buffer = audioContext.createBuffer(1, sampleRate * duration, sampleRate);
+    const data = buffer.getChannelData(0);
+    const frequencies = [262, 294, 330];
+    const noteDuration = duration / frequencies.length;
+    for (let noteIndex = 0; noteIndex < frequencies.length; noteIndex++) {
+        const freq = frequencies[noteIndex];
+        const startSample = Math.floor(sampleRate * noteIndex * noteDuration);
+        const endSample = Math.floor(sampleRate * (noteIndex + 1) * noteDuration);
+        for (let i = startSample; i < endSample; i++) {
+            const time = i / sampleRate;
+            const noteTime = time - (noteIndex * noteDuration);
+            const envelope = Math.max(0, 1 - (noteTime / noteDuration) * 1.5);
+            data[i] = Math.sin(2 * Math.PI * freq * time) * envelope * 0.3;
+        }
+    }
+    const wav = encodeWAV(buffer);
+    const blob = new Blob([wav], { type: 'audio/wav' });
+    const objectUrl = URL.createObjectURL(blob);
+    clearObjectUrls();
+    songs = [{
+        id: 'demo::' + Date.now(),
+        title: '🎵 Demo Audio (Do Re Mi)',
+        fileName: 'demo.wav',
+        extension: 'wav',
+        mimeType: 'audio/wav',
+        sizeLabel: formatBytes(wav.length),
+        updatedAt: formatDate(Date.now()),
+        relativePath: 'Generated Demo',
+        objectUrl: objectUrl,
+        canPlay: true
+    }];
+    currentSongId = songs[0].id;
+    updateSourceInfo([{ webkitRelativePath: 'Demo' }], 'demo');
+    setLoading('🎵 Đã tạo demo audio. Nhấn "Nghe" hoặc click vào tên bài để phát.');
+    renderSongs();
+    setTimeout(() => playSong(songs[0]), 100);
+}
+
+function encodeWAV(audioBuffer) {
+    const numOfCh = audioBuffer.numberOfChannels;
+    const length = audioBuffer.length * numOfCh * 2 + 44;
+    const arrayBuffer = new ArrayBuffer(length);
+    const view = new DataView(arrayBuffer);
+    const channels = [];
+    let pos = 0;
+    for (let i = 0; i < numOfCh; i++) channels.push(audioBuffer.getChannelData(i));
+    const setUint16 = (data) => { view.setUint16(pos, data, true); pos += 2; };
+    const setUint32 = (data) => { view.setUint32(pos, data, true); pos += 4; };
+    setUint32(0x46464952); // "RIFF"
+    setUint32(length - 8); // file length - 8
+    setUint32(0x45564157); // "WAVE"
+    setUint32(0x20746d66); // "fmt " chunk
+    setUint32(16); // chunk size
+    setUint16(1); // sample format (raw)
+    setUint16(numOfCh);
+    setUint32(audioBuffer.sampleRate);
+    setUint32(audioBuffer.sampleRate * 2 * numOfCh); // avg. byte/sec
+    setUint16(numOfCh * 2); // block-align
+    setUint16(16); // 16-bit
+    setUint32(0x61746164); // "data" - chunk
+    setUint32(length - pos - 4); // chunk length
+    const volume = 0.8;
+    let index = 0;
+    const channelData = [];
+    for (let i = 0; i < numOfCh; i++) channelData.push(channels[i]);
+    while (pos < length) {
+        for (let i = 0; i < numOfCh; i++) {
+            let s = Math.max(-1, Math.min(1, channelData[i][index]));
+            s = s < 0 ? s * 0x8000 : s * 0x7FFF;
+            view.setInt16(pos, s * volume, true);
+            pos += 2;
+        }
+        index++;
+    }
+    return arrayBuffer;
+}
+</script>
+</body>
+</html>
